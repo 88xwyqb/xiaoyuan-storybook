@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>给小袁 · 我们的故事书</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+    background: #FFF6ED;
+    transition: background 1s ease;
+  }
+
+  .wash {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+  .wash::before, .wash::after {
+    content: ''; position: absolute; border-radius: 50%;
+    filter: blur(75px); transition: all 1.2s ease;
+  }
+  .wash::before { width: 125vmax; height: 90vmax; top: -40%; left: -28%; }
+  .wash::after  { width: 100vmax; height: 80vmax; bottom: -30%; right: -20%; }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.18;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  }
+
+  .book {
+    position: relative; z-index: 1;
+    width: 90vw; max-width: 420px;
+    min-height: 78vh; min-height: 78dvh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 30px 16px 32px;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .book:active { transform: scale(0.965); }
+
+  .title {
+    font-size: 26px; font-weight: 700; color: #6B4226;
+    letter-spacing: 4px; margin-bottom: 2px;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .subtitle {
+    font-size: 13px; color: #B09078; letter-spacing: 2px;
+    margin-bottom: 10px; font-weight: 500;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .scene-label {
+    font-size: 12px; color: #A08070; letter-spacing: 3px; font-weight: 600;
+    margin-bottom: 4px;
+    transition: opacity 0.4s ease;
+  }
+
+  .illust {
+    position: relative; width: 260px; height: 260px; margin-bottom: 18px;
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .illust svg { width: 100%; height: 100%; }
+
+  .msg-wrap {
+    text-align: center; min-height: 70px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .msg-text {
+    font-size: 16px; line-height: 1.85; color: #5D3A2A;
+    letter-spacing: 0.5px; font-weight: 500; padding: 4px 6px;
+  }
+
+  .page-num {
+    font-size: 11px; color: #C9A090; letter-spacing: 1.5px; margin-top: 12px;
+    transition: opacity 0.4s ease;
+  }
+
+  .out { opacity: 0; }
+  .illust.out { transform: scale(0.88); }
+  .msg-wrap.out, .scene-label.out, .page-num.out { transform: translateY(10px); }
+
+  .sparkle {
+    position: fixed; pointer-events: none; z-index: 999;
+    animation: pop 0.75s ease-out forwards;
+  }
+  @keyframes pop {
+    0%   { opacity: 0; transform: scale(0) rotate(0deg); }
+    35%  { opacity: 1; transform: scale(1.25) rotate(15deg); }
+    100% { opacity: 0; transform: scale(0.2) rotate(75deg) translateY(-18px); }
+  }
+
+  /* Palettes */
+  .s-1 .wash::before { background: radial-gradient(circle, rgba(255,200,130,0.5) 0%, transparent 70%); }
+  .s-1 .wash::after  { background: radial-gradient(circle, rgba(255,175,105,0.38) 0%, transparent 65%); }
+  .s-1               { background: #FFF6EC; }
+
+  .s-2 .wash::before { background: radial-gradient(circle, rgba(255,188,185,0.5) 0%, transparent 70%); }
+  .s-2 .wash::after  { background: radial-gradient(circle, rgba(255,208,200,0.38) 0%, transparent 65%); }
+  .s-2               { background: #FFF5F3; }
+
+  .s-3 .wash::before { background: radial-gradient(circle, rgba(170,220,180,0.5) 0%, transparent 70%); }
+  .s-3 .wash::after  { background: radial-gradient(circle, rgba(198,235,198,0.38) 0%, transparent 65%); }
+  .s-3               { background: #F4FAF5; }
+
+  .s-4 .wash::before { background: radial-gradient(circle, rgba(158,200,230,0.5) 0%, transparent 70%); }
+  .s-4 .wash::after  { background: radial-gradient(circle, rgba(178,215,235,0.38) 0%, transparent 65%); }
+  .s-4               { background: #F4F8FC; }
+
+  .s-5 .wash::before { background: radial-gradient(circle, rgba(255,228,140,0.52) 0%, transparent 70%); }
+  .s-5 .wash::after  { background: radial-gradient(circle, rgba(255,212,118,0.38) 0%, transparent 65%); }
+  .s-5               { background: #FFFCF3; }
+
+  @media (max-width: 360px) {
+    .illust { width: 210px; height: 210px; margin-bottom: 12px; }
+    .msg-text { font-size: 15px; line-height: 1.75; }
+    .book { padding: 18px 8px 20px; }
+    .title { font-size: 22px; }
+  }
+  @media (min-width: 420px) {
+    .illust { width: 290px; height: 290px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wash"></div>
+<div class="grain"></div>
+
+<div class="book" id="book" onclick="nextPage(event)">
+  <div class="title" id="title">给 小 袁</div>
+  <div class="subtitle" id="subtitle">— 三年好友 · 永远同桌 —</div>
+  <div class="scene-label" id="label"></div>
+  <div class="illust" id="illust"></div>
+  <div class="msg-wrap" id="msgWrap">
+    <div class="msg-text" id="msgText"></div>
+  </div>
+  <div class="page-num" id="pageNum"></div>
+</div>
+
+<script>
+const PAGES = [
+  {
+    label: '📚  同 桌 课 桌',
+    cls: 's-1',
+    svg: `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><filter id="w1"><feGaussianBlur stdDeviation="2"/></filter><filter id="w2"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <circle cx="210" cy="45" r="90" fill="#FFF2CC" opacity="0.5" filter="url(#w2)"/>
+      <circle cx="50" cy="210" r="60" fill="#FFE0B0" opacity="0.32" filter="url(#w2)"/>
+      <rect x="12" y="168" width="236" height="10" rx="5" fill="#D4A86A"/>
+      <rect x="18" y="160" width="224" height="12" rx="6" fill="#E8C898"/>
+      <rect x="8" y="176" width="244" height="6" rx="3" fill="#C09050"/>
+      <rect x="55" y="92" width="85" height="64" rx="6" fill="#FAFAF0" stroke="#D0C8B8" stroke-width="1.5"/>
+      <line x1="60" y1="108" x2="135" y2="108" stroke="#E0D8C8" stroke-width="1.2"/>
+      <line x1="60" y1="118" x2="130" y2="118" stroke="#E0D8C8" stroke-width="1.2"/>
+      <line x1="60" y1="128" x2="125" y2="128" stroke="#E0D8C8" stroke-width="1.2"/>
+      <line x1="60" y1="138" x2="120" y2="138" stroke="#E0D8C8" stroke-width="1.2"/>
+      <path d="M100 112 Q100 104 108 104 Q116 104 116 112 Q116 104 124 104 Q132 104 132 112 Q132 124 116 132 Q100 124 100 112Z" fill="#FFB0A0" opacity="0.55"/>
+      <circle cx="168" cy="132" r="15" fill="#F0BE80" stroke="#D4A060" stroke-width="1.5"/>
+      <circle cx="164" cy="127" r="2.4" fill="#8D6E63" opacity="0.5"/>
+      <circle cx="172" cy="134" r="2" fill="#8D6E63" opacity="0.42"/>
+      <circle cx="166" cy="137" r="1.8" fill="#8D6E63" opacity="0.45"/>
+      <circle cx="183" cy="114" r="17" fill="#FF9040" stroke="#E87828" stroke-width="1.2"/>
+      <circle cx="183" cy="114" r="9" fill="#FFB070"/>
+      <path d="M183 99 Q183 88 183 93" stroke="#88C070" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="190" cy="93" rx="7" ry="4" fill="#88C070"/>
+      <g transform="rotate(-6 205 148)">
+        <rect x="192" y="135" width="48" height="34" rx="4" fill="#FFFDE0" stroke="#E0D0B0" stroke-width="1"/>
+        <text x="199" y="155" font-size="10" fill="#C0A080" font-family="sans-serif">给小袁 ♥</text>
+      </g>
+      <line x1="182" y1="158" x2="220" y2="174" stroke="#E8B060" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="218" y1="173" x2="224" y2="177" stroke="#F0D890" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="220" y1="174" x2="228" y2="179" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    msgs: [
+      "小袁，还记得我们做同桌的日子吗？📚<br>课桌下面偷偷传零食，你一颗糖我一块饼干，那是我高中最甜的回忆。",
+      "我们高中一起偷吃的那些零食，🍬<br>味道可能早忘了，但那种偷偷摸摸又开开心心的感觉，一辈子都不会忘。",
+      "课桌上的三八线从来没认真画过，🍪<br>因为我们的零食从来都是放在中间一起吃的。"
+    ]
+  },
+  {
+    label: '💬  课 上 偷 聊',
+    cls: 's-2',
+    svg: `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><filter id="w3"><feGaussianBlur stdDeviation="2"/></filter><filter id="w4"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <circle cx="130" cy="125" r="108" fill="#FFE0D8" opacity="0.42" filter="url(#w4)"/>
+      <rect x="55" y="148" width="150" height="15" rx="5" fill="#C9A87C"/>
+      <rect x="50" y="158" width="160" height="9" rx="4" fill="#B8956A"/>
+      <ellipse cx="100" cy="98" rx="33" ry="35" fill="#5D4037"/>
+      <ellipse cx="102" cy="100" rx="26" ry="28" fill="#FDEBD0"/>
+      <ellipse cx="87" cy="108" rx="7.5" ry="5" fill="#FFAB91" opacity="0.5"/>
+      <path d="M90 93 Q96 86 103 93" stroke="#3E2723" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="97" cy="92" r="2.1" fill="#3E2723"/>
+      <circle cx="95" cy="90" r="0.85" fill="white" opacity="0.7"/>
+      <path d="M92 109 Q99 118 105 109" stroke="#D4846A" stroke-width="1.7" fill="#D4846A" fill-opacity="0.12" stroke-linecap="round"/>
+      <ellipse cx="102" cy="84" rx="29" ry="14.5" fill="#6D4C41"/>
+      <ellipse cx="164" cy="94" rx="31" ry="33" fill="#4E342E"/>
+      <ellipse cx="164" cy="96" rx="24" ry="26" fill="#FEE4CD"/>
+      <ellipse cx="150" cy="104" rx="7" ry="4.2" fill="#FFAB91" opacity="0.5"/>
+      <path d="M152 89 Q158 82 165 89" stroke="#3E2723" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="159" cy="88" r="1.9" fill="#3E2723"/>
+      <circle cx="157" cy="86" r="0.8" fill="white" opacity="0.7"/>
+      <path d="M155 105 Q162 114 168 105" stroke="#D4846A" stroke-width="1.7" fill="#D4846A" fill-opacity="0.12" stroke-linecap="round"/>
+      <ellipse cx="164" cy="80" rx="27" ry="13.5" fill="#5D4037"/>
+      <circle cx="186" cy="76" r="5" fill="#FFB74D"/>
+      <ellipse cx="118" cy="66" rx="30" ry="16" fill="white" opacity="0.65" stroke="#DDD0C0" stroke-width="1"/>
+      <text x="102" y="71" font-size="12" fill="#8D6E63" font-family="sans-serif">嘻嘻...</text>
+      <ellipse cx="144" cy="48" rx="24" ry="13" fill="white" opacity="0.6" stroke="#DDD0C0" stroke-width="1"/>
+      <text x="128" y="53" font-size="10" fill="#8D6E63" font-family="sans-serif">老师来了!</text>
+      <text x="108" y="40" font-size="11" fill="#E87070" opacity="0.45">♥</text>
+    </svg>`,
+    msgs: [
+      "每次上课说小话都要小心翼翼的，🐱<br>老师一回头我们就立刻低头假装看书，然后偷偷对视一眼憋着笑——那种默契现在想起来都会笑出来。",
+      "课堂上趁老师写黑板的时候，📝<br>你偷偷递过来的小纸条，上面画的笑脸我现在还记得清清楚楚。",
+      "那些在课本空白处写的悄悄话，📖<br>比任何课文都记得牢，因为上面写的是属于我们两个人的小秘密。"
+    ]
+  },
+  {
+    label: '📱  微 信 日 常',
+    cls: 's-3',
+    svg: `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><filter id="w5"><feGaussianBlur stdDeviation="1.5"/></filter><filter id="w6"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <circle cx="130" cy="125" r="98" fill="#D5EFD0" opacity="0.4" filter="url(#w6)"/>
+      <rect x="86" y="30" width="88" height="160" rx="15" fill="#3A3A40" stroke="#555" stroke-width="2"/>
+      <rect x="92" y="38" width="76" height="144" rx="8" fill="#F0F4F0"/>
+      <rect x="92" y="38" width="76" height="24" rx="0" fill="#EDEDED"/>
+      <text x="104" y="54" font-size="11" font-weight="700" fill="#333" font-family="sans-serif">小袁</text>
+      <rect x="98" y="70" width="60" height="25" rx="10" fill="white" stroke="#E0E0E0" stroke-width="0.7"/>
+      <text x="102" y="86" font-size="9.5" fill="#333" font-family="sans-serif">今天买的草莓超甜🍓</text>
+      <rect x="98" y="99" width="48" height="19" rx="9" fill="white" stroke="#E0E0E0" stroke-width="0.7"/>
+      <text x="102" y="112" font-size="9.5" fill="#333" font-family="sans-serif">给你寄了一箱!</text>
+      <rect x="124" y="124" width="46" height="19" rx="9" fill="#95EC69" stroke="#70C050" stroke-width="0.4"/>
+      <text x="128" y="137" font-size="9.5" fill="#333" font-family="sans-serif">啊啊啊爱你!!</text>
+      <g transform="translate(-14,-12)">
+        <rect x="80" y="60" width="28" height="22" rx="5" fill="#FF6B6B" opacity="0.8" transform="rotate(-14 94 71)"/>
+        <text x="86" y="76" font-size="13" fill="white" font-family="sans-serif" transform="rotate(-14 94 71)">🍓</text>
+      </g>
+      <g transform="translate(168,-6)">
+        <rect x="0" y="58" width="28" height="22" rx="5" fill="#FFB347" opacity="0.8" transform="rotate(12 14 69)"/>
+        <text x="5" y="74" font-size="13" fill="white" font-family="sans-serif" transform="rotate(12 14 69)">🍊</text>
+      </g>
+      <g transform="translate(-10,10)">
+        <rect x="72" y="100" width="28" height="22" rx="5" fill="#81C784" opacity="0.8" transform="rotate(-20 86 111)"/>
+        <text x="77" y="116" font-size="13" fill="white" font-family="sans-serif" transform="rotate(-20 86 111)">🍇</text>
+      </g>
+      <circle cx="166" cy="43" r="5.5" fill="#FF5252"/>
+      <text x="163" y="46" font-size="8" fill="white" font-weight="700" font-family="sans-serif">3</text>
+    </svg>`,
+    msgs: [
+      "现在虽然不在一个城市了，📱<br>但微信群里看到你分享好吃的，就知道你还是那个热爱生活的小袁，一点都没变。",
+      "你总是能发现最好吃的店、最好吃的水果，🍑<br>你就是我的专属美食指南针，跟着你吃准没错！",
+      "每次吃到好吃的东西，第一个想到的就是你——🍡<br>拍张照片发到群里，说\"小袁这个你一定也会喜欢\"。"
+    ]
+  },
+  {
+    label: '🏞️  杭 州 西 湖',
+    cls: 's-4',
+    svg: `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><filter id="w7"><feGaussianBlur stdDeviation="1.5"/></filter><filter id="w8"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <circle cx="130" cy="72" r="98" fill="#D0E8F8" opacity="0.48" filter="url(#w8)"/>
+      <circle cx="210" cy="42" r="68" fill="#E8F0F8" opacity="0.38" filter="url(#w8)"/>
+      <path d="M0 112 Q45 68 85 102 Q125 56 168 96 Q210 50 260 106 L260 132 L0 132Z" fill="#B0CCDD" opacity="0.5"/>
+      <rect x="0" y="122" width="260" height="138" fill="#C8E0F0" opacity="0.52" filter="url(#w7)"/>
+      <ellipse cx="130" cy="155" rx="128" ry="30" fill="#D0E8F8" opacity="0.3" filter="url(#w7)"/>
+      <path d="M18 148 Q52 143 90 148 Q130 153 165 148 Q200 143 242 148" stroke="white" stroke-width="1.6" fill="none" opacity="0.5"/>
+      <path d="M14 162 Q50 157 88 162 Q128 167 164 162 Q202 157 246 162" stroke="white" stroke-width="1.3" fill="none" opacity="0.42"/>
+      <path d="M28 176 Q60 172 96 176 Q132 180 168 176 Q204 172 238 176" stroke="white" stroke-width="1.1" fill="none" opacity="0.35"/>
+      <path d="M42 128 Q66 116 98 128 Q132 140 164 128 Q196 116 222 128" stroke="#E8D8C0" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <rect x="112" y="120" width="40" height="9" rx="4" fill="#E0D0B8"/>
+      <g opacity="0.68">
+        <path d="M8 42 Q26 62 20 96" stroke="#A0C888" stroke-width="2.2" fill="none"/>
+        <path d="M12 46 Q32 68 28 104" stroke="#A8D090" stroke-width="1.6" fill="none"/>
+        <path d="M28 36 Q46 56 42 86" stroke="#A0C888" stroke-width="2" fill="none"/>
+        <path d="M30 40 Q48 62 46 92" stroke="#A8D090" stroke-width="1.4" fill="none"/>
+      </g>
+      <g transform="translate(132,106)">
+        <path d="M-22 -13 Q0 -32 22 -13" stroke="#E88080" stroke-width="2.8" fill="#F0A0A0" fill-opacity="0.55"/>
+        <line x1="0" y1="-13" x2="0" y2="6" stroke="#C07070" stroke-width="1.3"/>
+        <circle cx="-7" cy="9" r="5.5" fill="#FDEBD0"/>
+        <rect x="-11.5" y="14.5" width="9" height="15" rx="3.5" fill="#FFAB91"/>
+        <circle cx="9" cy="9" r="5.5" fill="#FEE4CD"/>
+        <rect x="4.5" y="14.5" width="9" height="15" rx="3.5" fill="#80CBC4"/>
+      </g>
+      <rect x="202" y="75" width="2.5" height="22" fill="#C0B890" opacity="0.48"/>
+      <rect x="197" y="79" width="13" height="3.5" fill="#C0B890" opacity="0.42"/>
+      <rect x="198" y="73" width="11" height="3.5" fill="#C0B890" opacity="0.42"/>
+    </svg>`,
+    msgs: [
+      "上次去杭州找你玩，🏞️<br>你带着我走遍了西湖边的每一条小路，每一个转角都有你精心准备的惊喜。",
+      "在你城市的那几天，你就是最好的导游！📸<br>带我打卡了所有好玩的地方，比我做的攻略还详细一百倍。",
+      "西湖边的风吹得很轻很轻，🍃<br>和你一起走在湖边的那个下午，我觉得杭州真是一个温柔的城市——因为有你。"
+    ]
+  },
+  {
+    label: '🍜  热 情 招 待',
+    cls: 's-5',
+    svg: `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <defs><filter id="w9"><feGaussianBlur stdDeviation="2"/></filter><filter id="w10"><feGaussianBlur stdDeviation="6"/></filter></defs>
+      <circle cx="130" cy="50" r="78" fill="#FFF0C0" opacity="0.45" filter="url(#w10)"/>
+      <ellipse cx="130" cy="186" rx="125" ry="42" fill="#E8D0A8"/>
+      <rect x="2" y="144" width="256" height="9" rx="4.5" fill="#D4B888"/>
+      <ellipse cx="130" cy="126" rx="54" ry="19.5" fill="#F8F0E0" stroke="#E0D0B0" stroke-width="1.6"/>
+      <ellipse cx="130" cy="123" rx="38" ry="11" fill="#FFD8A8"/>
+      <path d="M105 105 Q102 88 108 74" stroke="white" stroke-width="2.5" fill="none" opacity="0.48" filter="url(#w9)"/>
+      <path d="M130 102 Q132 84 128 70" stroke="white" stroke-width="2.8" fill="none" opacity="0.52" filter="url(#w9)"/>
+      <path d="M153 104 Q149 86 155 72" stroke="white" stroke-width="2.5" fill="none" opacity="0.45" filter="url(#w9)"/>
+      <circle cx="72" cy="150" r="24" fill="#F0E8D8" stroke="#E0D0B8" stroke-width="1.5"/>
+      <ellipse cx="72" cy="143" rx="18.5" ry="9" fill="#FFE8C0"/>
+      <circle cx="200" cy="152" r="22" fill="#F0F0E8" stroke="#E0D8C8" stroke-width="1.3"/>
+      <ellipse cx="200" cy="148" rx="15.5" ry="8" fill="#A8D888"/>
+      <ellipse cx="200" cy="146" rx="10.5" ry="5.5" fill="#C8E8A0"/>
+      <circle cx="100" cy="166" r="15" fill="#F8F0E8" stroke="#E0D8C8" stroke-width="1.1"/>
+      <circle cx="164" cy="164" r="13" fill="#F8F0E8" stroke="#E0D8C8" stroke-width="1.1"/>
+      <line x1="84" y1="102" x2="122" y2="158" stroke="#C9A060" stroke-width="3" stroke-linecap="round"/>
+      <line x1="180" y1="106" x2="148" y2="158" stroke="#C9A060" stroke-width="3" stroke-linecap="round"/>
+      <rect x="28" y="134" width="18" height="20" rx="5" fill="#E8D8C0" stroke="#D0C0A0" stroke-width="1.2"/>
+      <path d="M31 128 Q31 120 40 126" stroke="white" stroke-width="1.8" fill="none" opacity="0.42" filter="url(#w9)"/>
+      <text x="120" y="96" font-size="14" fill="#F08080" opacity="0.5">♥</text>
+      <text x="148" y="90" font-size="10" fill="#F0A0A0" opacity="0.42">♥</text>
+    </svg>`,
+    msgs: [
+      "你请我吃的每一顿饭我都记得，🍜<br>你说\"来杭州一定要尝尝这个\"，那种被用心对待的感觉，真的特别特别暖。",
+      "谢谢你在我去杭州时那么热情地招待我，🏡<br>让我觉得那个陌生的城市，突然就有了家的感觉。",
+      "说好了，下次你来找我，🌻<br>换我带你吃遍我这里所有好吃的，像你招待我那样，从早到晚不停歇！"
+    ]
+  }
+];
+
+let lastIdx = 0;
+const idxInPage = PAGES.map(() => 0);
+const shuffled = PAGES.map(p => shuffleArr([...p.msgs]));
+
+function shuffleArr(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+const $illust = document.getElementById('illust');
+const $msgWrap = document.getElementById('msgWrap');
+const $msgText = document.getElementById('msgText');
+const $label = document.getElementById('label');
+const $pageNum = document.getElementById('pageNum');
+const $title = document.getElementById('title');
+const $subtitle = document.getElementById('subtitle');
+let firstTap = true;
+
+function nextPage(e) {
+  if (e) {
+    const sparkEmojis = ['✨','💫','🌟','⭐','💛','💖'];
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.className = 'sparkle';
+      s.textContent = sparkEmojis[Math.floor(Math.random() * sparkEmojis.length)];
+      s.style.left = (e.clientX + (Math.random() - 0.5) * 100) + 'px';
+      s.style.top = (e.clientY + (Math.random() - 0.5) * 80) + 'px';
+      s.style.fontSize = (7 + Math.random() * 16) + 'px';
+      s.style.animationDuration = (0.5 + Math.random() * 0.6) + 's';
+      s.style.animationDelay = (Math.random() * 0.15) + 's';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 900);
+    }
+  }
+
+  let si;
+  do { si = Math.floor(Math.random() * PAGES.length); }
+  while (si === lastIdx && PAGES.length > 1);
+  lastIdx = si;
+
+  const page = PAGES[si];
+  const msgs = shuffled[si];
+  const msg = msgs[idxInPage[si] % msgs.length];
+  idxInPage[si]++;
+  if (idxInPage[si] >= msgs.length) {
+    shuffled[si] = shuffleArr([...page.msgs]);
+    idxInPage[si] = 0;
+  }
+
+  [$illust, $msgWrap, $label, $pageNum].forEach(el => el.classList.add('out'));
+
+  setTimeout(() => {
+    PAGES.forEach((p, i) => document.body.classList.remove('s-' + (i + 1)));
+    document.body.classList.add(page.cls);
+
+    $illust.innerHTML = page.svg;
+    $msgText.innerHTML = msg;
+    $label.textContent = page.label;
+    $pageNum.textContent = (si + 1) + '/' + PAGES.length + ' · 轻触翻页';
+
+    if (firstTap) {
+      firstTap = false;
+      $title.style.opacity = '0';
+      $title.style.transform = 'translateY(-8px)';
+      $subtitle.style.opacity = '0';
+      $subtitle.style.transform = 'translateY(-6px)';
+    }
+
+    requestAnimationFrame(() => {
+      [$illust, $msgWrap, $label, $pageNum].forEach(el => el.classList.remove('out'));
+    });
+  }, 480);
+}
+
+(function() {
+  lastIdx = 0;
+  const page = PAGES[0];
+  const msg = shuffled[0][0];
+  idxInPage[0] = 1;
+
+  document.body.classList.add(page.cls);
+  $illust.innerHTML = page.svg;
+  $msgText.innerHTML = msg;
+  $label.textContent = page.label;
+  $pageNum.textContent = '1/' + PAGES.length + ' · 轻触翻页';
+  $label.classList.remove('out');
+  $illust.classList.remove('out');
+  $msgWrap.classList.remove('out');
+  $pageNum.classList.remove('out');
+})();
+</script>
+</body>
+</html>
